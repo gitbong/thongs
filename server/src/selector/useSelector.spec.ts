@@ -1,5 +1,5 @@
 import { store } from "../store/store";
-import { buildRouteState } from "../store/store.spec";
+import { buildRouteState } from "../store/store.test-utils";
 import { useSelector } from "./useSelector";
 
 describe("useSelector()", () => {

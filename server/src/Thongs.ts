@@ -1,4 +1,3 @@
-import bodyParser from "body-parser";
 import express from "express";
 import path from "path";
 import commonHeader from "./middleware/commonHeader";
@@ -12,8 +11,8 @@ export default (routesConfig: RouteConfig[]) => {
   const app = express();
   app.use(express.static(path.join(__dirname, "www")));
 
-  app.use(bodyParser.urlencoded({ extended: false }));
-  app.use(bodyParser.json());
+  app.use(express.urlencoded({ extended: false }));
+  app.use(express.json());
   app.use(commonHeader);
 
   store.initialise(routesConfig);

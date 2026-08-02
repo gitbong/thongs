@@ -1,4 +1,4 @@
-import { buildRouteState } from "../store/store.spec";
+import { buildRouteState } from "../store/store.test-utils";
 import { selectRouteById, selectRoutes } from "./route";
 
 describe("route", () => {
