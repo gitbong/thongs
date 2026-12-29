@@ -1,0 +1,71 @@
+name: Release
+
+# On every push to master: run CI, then publish to npm and create a GitHub
+# Release if server/package.json has a version that isn't on npm yet.
+# Merges without a version bump run CI only.
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Publish & release
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create tag + GitHub Release
+      id-token: write # npm trusted publishing (OIDC) + provenance
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - name: Check whether this version is already published
+        id: version
+        run: |
+          version=$(node -p "require('./server/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -n "$(npm view "thongs@$version" version 2>/dev/null)" ]; then
+            echo "thongs@$version is already on npm, nothing to release."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Releasing thongs@$version"
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install dependencies
+        if: steps.version.outputs.publish == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Update npm (trusted publishing needs npm >= 11.5.1)
+        if: steps.version.outputs.publish == 'true'
+        run: npm install -g npm@^11.5.1
+
+      - name: Publish to npm
+        if: steps.version.outputs.publish == 'true'
+        working-directory: server
+        # prepublishOnly builds the server and the dashboard first.
+        run: npm publish --provenance --access public
+
+      - name: Create GitHub Release
+        if: steps.version.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: v${{ steps.version.outputs.version }}
+        run: gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes

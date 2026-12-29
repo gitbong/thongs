@@ -1,9 +1,9 @@
 name: CI
 
 on:
-  push:
-    branches: [master]
   pull_request:
+  # Pushes to master run CI through release.yml, which calls this workflow.
+  workflow_call:
 
 permissions:
   contents: read
