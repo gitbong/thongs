@@ -1,9 +1,28 @@
+const fs = require("fs");
 const path = require("path");
-const HtmlWebpackPlugin = require("html-webpack-plugin");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
 
 const outputDirectory = "../server/dist/www";
+const indexHtml = path.join(__dirname, "index.html");
+
+// Emits index.html as-is (it already references index.bundle.js and main.css).
+// Replaces html-webpack-plugin, whose pretty-error > renderkid dependency chain
+// pulls in vulnerable css-what@6 / domutils@2.
+class EmitIndexHtmlPlugin {
+  apply(compiler) {
+    const { Compilation, sources } = compiler.webpack;
+    compiler.hooks.thisCompilation.tap("EmitIndexHtmlPlugin", (compilation) => {
+      compilation.fileDependencies.add(indexHtml);
+      compilation.hooks.processAssets.tap(
+        { name: "EmitIndexHtmlPlugin", stage: Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL },
+        () => {
+          compilation.emitAsset("index.html", new sources.RawSource(fs.readFileSync(indexHtml)));
+        },
+      );
+    });
+  }
+}
 
 module.exports = {
   entry: "./index.tsx",
@@ -47,9 +66,7 @@ module.exports = {
     ],
   },
   plugins: [
-    new HtmlWebpackPlugin({
-      template: "./index.html",
-    }),
+    new EmitIndexHtmlPlugin(),
     new MiniCssExtractPlugin(),
   ],
   optimization: {

@@ -1,0 +1,27 @@
+version: 2
+updates:
+  # One entry covers the whole pnpm workspace (client, server, e2e):
+  # Dependabot reads pnpm-workspace.yaml and the root pnpm-lock.yaml.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      # Bundle routine bumps into one PR per week; majors stay separate.
+      minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore(deps)
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore(ci)
