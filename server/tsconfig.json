@@ -1,11 +1,10 @@
 {
   "compilerOptions": {
-    "rootDir": "./",
+    "rootDir": "src",
     "outDir": "dist",
     "module": "commonjs",
     "target": "es6",
     "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
@@ -20,11 +19,6 @@
     "noImplicitAny": false,
     "types": ["jest", "node"]
   },
-  "exclude": [
-    "node_modules",
-    "**/*.d.ts",
-    "**/*.spec.ts",
-    "dist",
-    "jest.config.js"
-  ]
+  "include": ["src"],
+  "exclude": ["src/tests", "**/*.spec.ts"]
 }

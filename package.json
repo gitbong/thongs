@@ -1,0 +1,10 @@
+{
+  "name": "thongs-monorepo",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm -r --parallel start",
+    "build": "pnpm --filter thongs build",
+    "test": "pnpm -r test",
+    "release": "pnpm --filter thongs publish"
+  }
+}
