@@ -1,7 +1,7 @@
 const path = require("path");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
-const OptimizeCssAssetsWebpackPlugin = require("optimize-css-assets-webpack-plugin");
+const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
 
 const outputDirectory = "../server/dist/www";
 
@@ -17,9 +17,12 @@ module.exports = {
   },
   devServer: {
     open: true,
-    proxy: {
-      "/": "http://localhost:3000",
-    },
+    proxy: [
+      {
+        context: ["/"],
+        target: "http://127.0.0.1:3000",
+      },
+    ],
   },
   module: {
     rules: [
@@ -48,6 +51,8 @@ module.exports = {
       template: "./index.html",
     }),
     new MiniCssExtractPlugin(),
-    new OptimizeCssAssetsWebpackPlugin(),
   ],
+  optimization: {
+    minimizer: ["...", new CssMinimizerPlugin()],
+  },
 };
