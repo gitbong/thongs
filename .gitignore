@@ -4,3 +4,6 @@ node_modules
 build
 dist
 .npmignore
+test-results
+playwright-report
+*.swp

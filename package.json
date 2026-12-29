@@ -1,0 +1,12 @@
+{
+  "name": "thongs-monorepo",
+  "private": true,
+  "packageManager": "pnpm@11.20.0",
+  "scripts": {
+    "dev": "pnpm -r --parallel start",
+    "build": "pnpm --filter thongs build",
+    "test": "pnpm -r test",
+    "release": "pnpm --filter thongs publish",
+    "e2e": "pnpm --filter thongs-e2e e2e"
+  }
+}
