@@ -64,6 +64,20 @@ $ node index.js
 Step 4: Enjoy it. 
 
 
+## Development
+This repo is a pnpm workspace: `client` (dashboard), `server` (the `thongs` package) and `e2e` (Playwright tests).
+
+```sh
+pnpm install   # install everything
+pnpm dev       # dashboard on :8080 (hot reload) + mock server on :3000 (auto-restart)
+pnpm test      # unit tests
+pnpm e2e       # end-to-end tests against the built package
+pnpm build     # build server + dashboard into server/dist
+```
+
+## Releasing
+Bump `version` in `server/package.json` in your PR. When it is merged to `master`, the Release workflow runs CI, publishes the new version to npm and creates a GitHub Release with generated notes. Merges without a version bump publish nothing.
+
 ---
 ### ☕
 If you feel Thongs is making your life easier, please consider buy me a coffee.
