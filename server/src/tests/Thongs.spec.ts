@@ -168,6 +168,28 @@ describe("Thongs", () => {
   });
 
   describe("PATCH /thongs/routes/:id", () => {
+    test("returns 400 for an invalid currentHandlerIdx", async () => {
+      const res = await request(app.__expressIns())
+        .patch(`/thongs/routes/${route0Id}`)
+        .send({ currentHandlerIdx: 99 });
+      expect(res.statusCode).toBe(400);
+    });
+    test("returns 400 for an invalid delay", async () => {
+      const res = await request(app.__expressIns())
+        .patch(`/thongs/routes/${route0Id}`)
+        .send({ delay: 1e9 });
+      expect(res.statusCode).toBe(400);
+    });
+    test("returns 404 for an unknown route", async () => {
+      const res = await request(app.__expressIns())
+        .patch(`/thongs/routes/nope`)
+        .send({ delay: 1 });
+      expect(res.statusCode).toBe(404);
+    });
+    test("does not send CORS headers for the admin API", async () => {
+      const res = await request(app.__expressIns()).get("/thongs/routes");
+      expect(res.header["access-control-allow-origin"]).toBeUndefined();
+    });
     test("PATCH currentHandlerIdx", async () => {
       const patchResponse = await request(app.__expressIns())
         .patch(`/thongs/routes/${route0Id}`)

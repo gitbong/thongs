@@ -1,4 +1,3 @@
-import _forIn from "lodash/forIn";
 import _isEmpty from "lodash/isEmpty";
 
 export interface RootState {
@@ -24,6 +23,10 @@ export interface HandlerConfig {
   status: number;
   handler: (req: Request, res: Response) => unknown;
 }
+
+export const MAX_DELAY_SECONDS = 60;
+
+export class ValidationError extends Error {}
 
 const state: RootState = {
   config: [],
@@ -57,8 +60,41 @@ export const store = {
     const foundRoute = routes.find((route) => route.id === routeId);
     if (!foundRoute) throw new Error(`Route with id ${routeId} not found`);
 
-    _forIn(patchedData, (value, key) => {
-      foundRoute[key] = value;
-    });
+    const data: Record<string, unknown> =
+      patchedData && typeof patchedData === "object" ? patchedData : {};
+
+    // Only these fields may be changed at runtime; everything else is ignored.
+    if (Object.prototype.hasOwnProperty.call(data, "currentHandlerIdx")) {
+      const idx = data.currentHandlerIdx;
+      if (
+        !Number.isInteger(idx) ||
+        (idx as number) < 0 ||
+        (idx as number) >= foundRoute.handlers.length
+      ) {
+        throw new ValidationError(
+          `currentHandlerIdx must be an integer between 0 and ${
+            foundRoute.handlers.length - 1
+          }`
+        );
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(data, "delay")) {
+      const delay = data.delay;
+      if (
+        typeof delay !== "number" ||
+        !Number.isFinite(delay) ||
+        delay < 0 ||
+        delay > MAX_DELAY_SECONDS
+      ) {
+        throw new ValidationError(
+          `delay must be a number between 0 and ${MAX_DELAY_SECONDS}`
+        );
+      }
+    }
+
+    if (Object.prototype.hasOwnProperty.call(data, "currentHandlerIdx"))
+      foundRoute.currentHandlerIdx = data.currentHandlerIdx as number;
+    if (Object.prototype.hasOwnProperty.call(data, "delay"))
+      foundRoute.delay = data.delay as number;
   },
 };
