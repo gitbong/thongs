@@ -12,7 +12,7 @@ const filterRoutes = (routes: Route[], searchValue: string): Route[] => {
 
   return routes.filter((route) => {
     const text = (route.name + route.path + route.method).toLowerCase();
-    return text.includes(searchValue);
+    return text.includes(trimmedSearchValue);
   });
 };
 
